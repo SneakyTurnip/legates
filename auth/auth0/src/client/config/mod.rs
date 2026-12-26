@@ -15,6 +15,7 @@ pub use secrecy::SecretString;
 #[derive(Clone, Debug)]
 pub struct Config {
     domain: String,
+    token_endpoint: Url,
     client_id: String,
     client_secret: SecretString,
     audience: String,
@@ -28,6 +29,27 @@ impl Config {
         client_secret: impl Into<SecretString>,
         audience: impl Into<String>,
     ) -> Result<Self, ConfigError> {
+        Self::new_with_formatter(
+            domain,
+            client_id,
+            client_secret,
+            audience,
+            default_token_endpoint,
+        )
+    }
+
+    /// Creates a config using a custom token endpoint formatter.
+    ///
+    /// The formatter receives the normalized Auth0 domain and returns the
+    /// complete token endpoint URL. All config fields and the returned URL
+    /// are validated in the same way as [`Config::new`].
+    pub fn new_with_formatter(
+        domain: impl Into<String>,
+        client_id: impl Into<String>,
+        client_secret: impl Into<SecretString>,
+        audience: impl Into<String>,
+        token_endpoint_formatter: impl FnOnce(&str) -> Result<Url, ConfigError>,
+    ) -> Result<Self, ConfigError> {
         let domain = domain.into();
         let domain = normalize_domain(&domain)?;
         let client_id = non_empty("client_id", client_id.into())?;
@@ -38,9 +60,12 @@ impl Config {
             });
         }
         let audience = non_empty("audience", audience.into())?;
+        let token_endpoint = token_endpoint_formatter(&domain)?;
+        validate_token_endpoint(&token_endpoint)?;
 
         Ok(Self {
             domain,
+            token_endpoint,
             client_id,
             client_secret,
             audience,
@@ -68,10 +93,27 @@ impl Config {
     }
 
     /// URL used to request a token with the client-credentials grant.
-    pub fn token_url(&self) -> Url {
-        Url::parse(&format!("https://{}/oauth/token", self.domain))
-            .expect("the validated Auth0 hostname produces a valid token URL")
+    pub fn token_url(&self) -> &Url {
+        &self.token_endpoint
     }
+}
+
+fn default_token_endpoint(domain: &str) -> Result<Url, ConfigError> {
+    Url::parse(&format!("https://{domain}/oauth/token")).map_err(ConfigError::TokenEndpointParse)
+}
+
+fn validate_token_endpoint(endpoint: &Url) -> Result<(), ConfigError> {
+    if !matches!(endpoint.scheme(), "http" | "https")
+        || endpoint.host_str().is_none()
+        || !endpoint.username().is_empty()
+        || endpoint.password().is_some()
+        || endpoint.query().is_some()
+        || endpoint.fragment().is_some()
+    {
+        return Err(ConfigError::InvalidTokenEndpoint);
+    }
+
+    Ok(())
 }
 
 fn normalize_domain(domain: &str) -> Result<String, ConfigError> {

@@ -1,6 +1,7 @@
 use legates_auth0::client::config::{Config, ConfigError, SecretString};
 use rstest::{fixture, rstest};
 use secrecy::ExposeSecret;
+use url::Url;
 
 const DOMAIN: &str = "dev-sam-hughes.uk.auth0.com";
 const CLIENT_ID: &str = "client-id";
@@ -26,6 +27,54 @@ fn builds_auth0_token_url(config: Config) {
         config.token_url().as_str(),
         "https://dev-sam-hughes.uk.auth0.com/oauth/token"
     );
+}
+
+#[rstest]
+fn uses_a_custom_token_endpoint_formatter() {
+    let endpoint = Url::parse("http://127.0.0.1:43127/oauth/token").unwrap();
+    let config = Config::new_with_formatter(
+        DOMAIN,
+        CLIENT_ID,
+        CLIENT_SECRET.to_owned(),
+        AUDIENCE,
+        |_| Ok(endpoint.clone()),
+    )
+    .unwrap();
+
+    assert_eq!(config.token_url(), &endpoint);
+}
+
+#[rstest]
+fn returns_formatter_url_parse_errors() {
+    let result = Config::new_with_formatter(
+        DOMAIN,
+        CLIENT_ID,
+        CLIENT_SECRET.to_owned(),
+        AUDIENCE,
+        |_| Url::parse("not a URL").map_err(ConfigError::TokenEndpointParse),
+    );
+
+    assert!(matches!(result, Err(ConfigError::TokenEndpointParse(_))));
+}
+
+#[rstest]
+#[case::unsupported_scheme("ftp://tenant.auth0.com/oauth/token")]
+#[case::no_host("file:///oauth/token")]
+#[case::username("https://user@tenant.auth0.com/oauth/token")]
+#[case::password("https://user:password@tenant.auth0.com/oauth/token")]
+#[case::query("https://tenant.auth0.com/oauth/token?extra=value")]
+#[case::fragment("https://tenant.auth0.com/oauth/token#fragment")]
+fn rejects_invalid_formatted_token_endpoints(#[case] endpoint: &str) {
+    let endpoint = Url::parse(endpoint).unwrap();
+    let result = Config::new_with_formatter(
+        DOMAIN,
+        CLIENT_ID,
+        CLIENT_SECRET.to_owned(),
+        AUDIENCE,
+        |_| Ok(endpoint),
+    );
+
+    assert!(matches!(result, Err(ConfigError::InvalidTokenEndpoint)));
 }
 
 #[rstest]

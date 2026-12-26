@@ -4,6 +4,7 @@ mod auth0_client;
 pub mod config;
 mod error;
 pub mod request;
+pub mod retry;
 pub mod transport;
 
 pub use auth0_client::Auth0Client;
