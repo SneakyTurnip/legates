@@ -3,6 +3,8 @@
 mod auth0_client;
 pub mod config;
 mod error;
+#[cfg(feature = "token-manager")]
+pub mod manager;
 pub mod request;
 #[cfg(feature = "retry")]
 pub mod retry;
