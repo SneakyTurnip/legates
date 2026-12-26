@@ -19,6 +19,17 @@ pub use reqwest::ReqwestTransport;
 #[cfg(feature = "surf")]
 pub use surf::{SurfTransport, SurfTransportError};
 
+/// Transport selected for [`Auth0Client::new`](super::Auth0Client).
+///
+/// If multiple adapter features are enabled, selection prefers `reqwest`,
+/// then `hyper`, then `surf`.
+#[cfg(feature = "reqwest")]
+pub type DefaultTransport = ReqwestTransport;
+#[cfg(all(not(feature = "reqwest"), feature = "hyper"))]
+pub type DefaultTransport = HyperTransport;
+#[cfg(all(not(feature = "reqwest"), not(feature = "hyper"), feature = "surf"))]
+pub type DefaultTransport = SurfTransport;
+
 /// Executes buffered HTTP requests without choosing a specific HTTP library.
 ///
 /// Consumers can implement this trait for their preferred HTTP client. The
