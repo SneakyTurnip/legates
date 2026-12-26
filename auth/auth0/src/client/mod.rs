@@ -1,3 +1,11 @@
 //! HTTP client code for the Auth0 API.
 
+mod auth0_client;
 pub mod config;
+mod error;
+pub mod request;
+pub mod transport;
+
+pub use auth0_client::Auth0Client;
+pub use error::ClientError;
+pub use request::{AccessToken, TokenRequestBuilder};
