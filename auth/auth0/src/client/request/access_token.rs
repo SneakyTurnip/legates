@@ -8,21 +8,14 @@ pub struct AccessToken {
     value: SecretString,
     token_type: String,
     expires_in: u64,
-    scope: Option<String>,
 }
 
 impl AccessToken {
-    pub(in crate::client) fn new(
-        value: String,
-        token_type: String,
-        expires_in: u64,
-        scope: Option<String>,
-    ) -> Self {
+    pub(in crate::client) fn new(value: String, token_type: String, expires_in: u64) -> Self {
         Self {
             value: value.into(),
             token_type,
             expires_in,
-            scope,
         }
     }
 
@@ -39,10 +32,5 @@ impl AccessToken {
     /// Token lifetime in seconds.
     pub fn expires_in(&self) -> u64 {
         self.expires_in
-    }
-
-    /// Scope string reported by Auth0, if present.
-    pub fn scope(&self) -> Option<&str> {
-        self.scope.as_deref()
     }
 }

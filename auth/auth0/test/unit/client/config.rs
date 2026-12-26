@@ -38,6 +38,19 @@ fn accepts_an_existing_secret_string() {
 }
 
 #[rstest]
+fn trims_surrounding_whitespace_from_domain() {
+    let config = Config::new(
+        "  dev-sam-hughes.uk.auth0.com  ",
+        CLIENT_ID,
+        CLIENT_SECRET.to_owned(),
+        AUDIENCE,
+    )
+    .unwrap();
+
+    assert_eq!(config.domain(), DOMAIN);
+}
+
+#[rstest]
 fn debug_redacts_the_client_secret(config: Config) {
     let debug = format!("{config:?}");
 
@@ -50,6 +63,10 @@ fn debug_redacts_the_client_secret(config: Config) {
 #[case::client_id(DOMAIN, "", CLIENT_SECRET, AUDIENCE, "client_id")]
 #[case::client_secret(DOMAIN, CLIENT_ID, "", AUDIENCE, "client_secret")]
 #[case::audience(DOMAIN, CLIENT_ID, CLIENT_SECRET, "", "audience")]
+#[case::whitespace_domain("   ", CLIENT_ID, CLIENT_SECRET, AUDIENCE, "domain")]
+#[case::whitespace_client_id(DOMAIN, "   ", CLIENT_SECRET, AUDIENCE, "client_id")]
+#[case::whitespace_client_secret(DOMAIN, CLIENT_ID, "   ", AUDIENCE, "client_secret")]
+#[case::whitespace_audience(DOMAIN, CLIENT_ID, CLIENT_SECRET, "   ", "audience")]
 fn rejects_empty_values(
     #[case] domain: &str,
     #[case] client_id: &str,
@@ -69,9 +86,19 @@ fn rejects_empty_values(
 #[case::path("tenant.auth0.com/path")]
 #[case::query("tenant.auth0.com?query=value")]
 #[case::fragment("tenant.auth0.com#fragment")]
+#[case::username("user@tenant.auth0.com")]
+#[case::password("user:password@tenant.auth0.com")]
 fn rejects_values_that_are_not_bare_domains(#[case] domain: &str) {
     assert!(matches!(
         Config::new(domain, CLIENT_ID, CLIENT_SECRET.to_owned(), AUDIENCE),
         Err(ConfigError::InvalidDomainUrl)
+    ));
+}
+
+#[rstest]
+fn reports_a_url_parse_error_for_an_invalid_authority() {
+    assert!(matches!(
+        Config::new("[", CLIENT_ID, CLIENT_SECRET.to_owned(), AUDIENCE),
+        Err(ConfigError::InvalidDomain(_))
     ));
 }

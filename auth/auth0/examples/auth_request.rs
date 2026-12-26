@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::{env, error::Error};
 
-use legates_auth0::client::{Auth0Client, config::Config, transport::ReqwestTransport};
+use legates_auth0::client::{Auth0Client, config::Config};
 
 fn required_env(name: &'static str) -> Result<String, Box<dyn Error>> {
     env::var(name).map_err(|_| format!("missing required environment variable {name}").into())
@@ -18,7 +18,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         required_env("client__secret")?,
         required_env("client__audience")?,
     )?;
-    let client = Auth0Client::new(config, ReqwestTransport::default());
+    let client = Auth0Client::new(config);
 
     let token = client.client_credentials().send().await?;
     println!(
