@@ -30,7 +30,7 @@ fn builds_auth0_token_url(config: Config) {
 
 #[rstest]
 fn accepts_an_existing_secret_string() {
-    let secret = SecretString::new(CLIENT_SECRET.to_owned());
+    let secret = SecretString::from(CLIENT_SECRET);
 
     let config = Config::new(DOMAIN, CLIENT_ID, secret, AUDIENCE).unwrap();
 

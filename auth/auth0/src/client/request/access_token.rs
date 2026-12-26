@@ -19,7 +19,7 @@ impl AccessToken {
         scope: Option<String>,
     ) -> Self {
         Self {
-            value: SecretString::new(value),
+            value: value.into(),
             token_type,
             expires_in,
             scope,
