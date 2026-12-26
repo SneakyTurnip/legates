@@ -35,6 +35,10 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 name = "config"
 path = "test/unit/client/config.rs"
 
+[[test]]
+name = "transport_integration"
+path = "test/integration/client/transport.rs"
+
 [[example]]
 name = "auth_request"
 required-features = ["reqwest"]

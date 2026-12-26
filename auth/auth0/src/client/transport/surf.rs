@@ -68,9 +68,12 @@ impl HttpTransport for SurfTransport {
                     .map_err(|error| SurfTransportError::InvalidRequest(error.to_string()))?;
                 if let Some(values) = response.header(name.as_str()) {
                     for value in values.iter() {
-                        let value = HeaderValue::from_bytes(value.as_str().as_bytes()).map_err(
-                            |error| SurfTransportError::InvalidRequest(error.to_string()),
-                        )?;
+                        let value = value.as_str().trim();
+                        let value = HeaderValue::from_bytes(value.as_bytes()).map_err(|error| {
+                            SurfTransportError::InvalidRequest(format!(
+                                "invalid value for response header {name}: {error}"
+                            ))
+                        })?;
                         result.headers_mut().append(name.clone(), value);
                     }
                 }
