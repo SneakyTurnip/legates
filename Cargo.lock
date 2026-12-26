@@ -320,8 +320,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bb749c29d5eec277b9d87fa91883d43b3c11057adf8c4c6e1a257943ecbcdf9b"
 dependencies = [
  "fastrand 2.5.0",
- "gloo-timers 0.4.1",
- "tokio",
+ "futures-timer",
 ]
 
 [[package]]
@@ -831,6 +830,9 @@ name = "futures-timer"
 version = "3.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968"
+dependencies = [
+ "gloo-timers 0.4.1",
+]
 
 [[package]]
 name = "futures-util"

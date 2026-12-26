@@ -26,7 +26,7 @@ surf = { version = "2.3", optional = true, default-features = false, features = 
 thiserror = "2"
 tokio = { version = "1", optional = true, features = ["rt"] }
 url = "2"
-backon = { version = "1", optional = true }
+backon = { version = "1", optional = true, default-features = false, features = ["futures-timer-sleep"] }
 
 [dev-dependencies]
 dotenvy = "0.15"

@@ -4,6 +4,7 @@ mod auth0_client;
 pub mod config;
 mod error;
 pub mod request;
+#[cfg(feature = "retry")]
 pub mod retry;
 pub mod transport;
 
