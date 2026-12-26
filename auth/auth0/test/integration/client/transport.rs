@@ -119,33 +119,61 @@ where
 
 #[cfg(all(feature = "retry", feature = "reqwest"))]
 #[tokio::test]
-async fn retries_transient_http_statuses_with_reqwest() {
+async fn retries_with_each_backoff_policy() {
     let token_response =
         br#"{"access_token":"retried-token","token_type":"Bearer","expires_in":3600}"#;
-    let (endpoint, server) = start_token_server(vec![
-        (503, b"temporary outage".to_vec()),
-        (200, token_response.to_vec()),
-    ]);
-    let client = Auth0Client::new_with_transport(
-        Config::new_with_formatter(
-            "tenant.eu.auth0.com",
-            "integration-client",
-            "integration-secret",
-            "https://tenant.eu.auth0.com/api/v2/",
-            |_| Ok(endpoint.clone()),
+    let responses = (0..3)
+        .flat_map(|_| {
+            [
+                (503, b"temporary outage".to_vec()),
+                (200, token_response.to_vec()),
+            ]
+        })
+        .collect();
+    let (endpoint, server) = start_token_server(responses);
+    use legates_auth0::client::retry::policy::{
+        ConstantBuilder, ExponentialBuilder, FibonacciBuilder, RetryPolicy,
+    };
+
+    let policies = [
+        RetryPolicy::Constant(
+            ConstantBuilder::default()
+                .with_delay(Duration::ZERO)
+                .with_max_times(1),
+        ),
+        RetryPolicy::Exponential(
+            ExponentialBuilder::default()
+                .with_min_delay(Duration::ZERO)
+                .with_max_delay(Duration::ZERO)
+                .with_max_times(1),
+        ),
+        RetryPolicy::Fibonacci(
+            FibonacciBuilder::default()
+                .with_min_delay(Duration::ZERO)
+                .with_max_delay(Duration::ZERO)
+                .with_max_times(1),
+        ),
+    ];
+
+    for policy in policies {
+        let client = Auth0Client::new_with_transport(
+            Config::new_with_formatter(
+                "tenant.eu.auth0.com",
+                "integration-client",
+                "integration-secret",
+                "https://tenant.eu.auth0.com/api/v2/",
+                |_| Ok(endpoint.clone()),
+            )
+            .unwrap(),
+            legates_auth0::client::transport::ReqwestTransport::default(),
         )
-        .unwrap(),
-        legates_auth0::client::transport::ReqwestTransport::default(),
-    );
-    let backoff = legates_auth0::client::retry::policy::ExponentialBuilder::default()
-        .with_min_delay(Duration::ZERO)
-        .with_max_delay(Duration::ZERO)
-        .with_max_times(1);
+        .add_retry_policy(policy);
 
-    let token = client.add_retry_policy(backoff).send().await.unwrap();
+        let token = client.send().await.unwrap();
+        assert_eq!(token.value().expose_secret(), "retried-token");
+    }
 
-    assert_eq!(token.value().expose_secret(), "retried-token");
-    assert_eq!(server.join().unwrap().len(), 2);
+    assert_eq!(server.join().unwrap().len(), 6);
 }
 
 #[cfg(all(feature = "retry", feature = "reqwest"))]
