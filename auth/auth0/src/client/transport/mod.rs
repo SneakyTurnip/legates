@@ -5,11 +5,23 @@ use std::future::Future;
 
 use http::{Request, Response};
 
+#[cfg(feature = "hyper")]
+mod hyper;
 #[cfg(feature = "reqwest")]
 mod reqwest;
+#[cfg(feature = "surf")]
+mod surf;
+#[cfg(feature = "ureq")]
+mod ureq;
 
+#[cfg(feature = "hyper")]
+pub use hyper::{HyperTransport, HyperTransportError};
 #[cfg(feature = "reqwest")]
 pub use reqwest::ReqwestTransport;
+#[cfg(feature = "surf")]
+pub use surf::{SurfTransport, SurfTransportError};
+#[cfg(feature = "ureq")]
+pub use ureq::{UreqTransport, UreqTransportError};
 
 /// Executes buffered HTTP requests without choosing a specific HTTP library.
 ///
