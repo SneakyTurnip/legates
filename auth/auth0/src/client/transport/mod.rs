@@ -11,8 +11,6 @@ mod hyper;
 mod reqwest;
 #[cfg(feature = "surf")]
 mod surf;
-#[cfg(feature = "ureq")]
-mod ureq;
 
 #[cfg(feature = "hyper")]
 pub use hyper::{HyperTransport, HyperTransportError};
@@ -20,8 +18,6 @@ pub use hyper::{HyperTransport, HyperTransportError};
 pub use reqwest::ReqwestTransport;
 #[cfg(feature = "surf")]
 pub use surf::{SurfTransport, SurfTransportError};
-#[cfg(feature = "ureq")]
-pub use ureq::{UreqTransport, UreqTransportError};
 
 /// Executes buffered HTTP requests without choosing a specific HTTP library.
 ///
