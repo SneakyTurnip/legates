@@ -10,4 +10,4 @@ pub mod transport;
 
 pub use auth0_client::Auth0Client;
 pub use error::ClientError;
-pub use request::{AccessToken, TokenRequestBuilder};
+pub use request::AccessToken;

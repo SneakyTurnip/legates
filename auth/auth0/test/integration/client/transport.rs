@@ -92,7 +92,7 @@ where
         transport,
     );
 
-    let token = client.client_credentials().send().await.unwrap();
+    let token = client.send().await.unwrap();
     assert_eq!(token.value().expose_secret(), "local-test-token");
     assert_eq!(token.token_type(), "Bearer");
     assert_eq!(token.expires_in(), 3600);
@@ -142,12 +142,7 @@ async fn retries_transient_http_statuses_with_reqwest() {
         .with_max_delay(Duration::ZERO)
         .with_max_times(1);
 
-    let token = client
-        .client_credentials()
-        .retry(backoff)
-        .send()
-        .await
-        .unwrap();
+    let token = client.add_retry_policy(backoff).send().await.unwrap();
 
     assert_eq!(token.value().expose_secret(), "retried-token");
     assert_eq!(server.join().unwrap().len(), 2);
@@ -173,14 +168,7 @@ async fn does_not_retry_client_errors() {
         .with_max_delay(Duration::ZERO)
         .with_max_times(1);
 
-    assert!(
-        client
-            .client_credentials()
-            .retry(backoff)
-            .send()
-            .await
-            .is_err()
-    );
+    assert!(client.add_retry_policy(backoff).send().await.is_err());
     assert_eq!(server.join().unwrap().len(), 1);
 }
 

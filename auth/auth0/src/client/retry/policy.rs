@@ -8,7 +8,7 @@ use http::StatusCode;
 pub use backon::{BackoffBuilder, ConstantBuilder, ExponentialBuilder, FibonacciBuilder};
 
 /// A built-in backoff strategy for token requests.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub enum RetryPolicy {
     /// Retry at a fixed interval.
     Constant(ConstantBuilder),
