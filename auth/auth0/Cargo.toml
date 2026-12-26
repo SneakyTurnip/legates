@@ -9,6 +9,7 @@ reqwest = ["dep:reqwest"]
 hyper = ["dep:bytes", "dep:http-body-util", "dep:hyper", "dep:hyper-rustls", "dep:hyper-util", "dep:rustls", "dep:tokio"]
 surf = ["dep:surf"]
 retry = ["dep:backon"]
+token-manager = ["dep:tokio", "tokio/sync", "tokio/time", "dep:tracing"]
 
 [dependencies]
 bytes = { version = "1", optional = true }
@@ -24,6 +25,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 surf = { version = "2.3", optional = true, default-features = false, features = ["h1-client-rustls"] }
 thiserror = "2"
+tracing = { version = "0.1", optional = true }
 tokio = { version = "1", optional = true, features = ["rt"] }
 url = "2"
 backon = { version = "1", optional = true, default-features = false, features = ["futures-timer-sleep"] }
@@ -32,6 +34,7 @@ backon = { version = "1", optional = true, default-features = false, features = 
 dotenvy = "0.15"
 rstest = "0.29"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [[test]]
 name = "config"
@@ -44,3 +47,7 @@ path = "test/integration/client/transport.rs"
 [[example]]
 name = "auth_request"
 required-features = ["reqwest"]
+
+[[example]]
+name = "token_manager"
+required-features = ["reqwest", "retry", "token-manager"]

@@ -15,15 +15,18 @@ where
     T: HttpTransport,
 {
     let config = &client.config;
-    let mut form = form_urlencoded::Serializer::new(String::new());
-    form.append_pair("grant_type", "client_credentials");
-    form.append_pair("client_id", config.client_id());
-    form.append_pair("client_secret", config.client_secret().expose_secret());
-    form.append_pair("audience", config.audience());
+    let body = {
+        let mut form = form_urlencoded::Serializer::new(String::new());
+        form.append_pair("grant_type", "client_credentials");
+        form.append_pair("client_id", config.client_id());
+        form.append_pair("client_secret", config.client_secret().expose_secret());
+        form.append_pair("audience", config.audience());
+        form.finish().into_bytes()
+    };
 
     let request = Request::post(config.token_url().as_str())
         .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
-        .body(form.finish().into_bytes())?;
+        .body(body)?;
     let response = client
         .transport
         .execute(request)
