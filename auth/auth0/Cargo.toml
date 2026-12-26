@@ -4,3 +4,13 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+secrecy = "0.8"
+thiserror = "2"
+url = "2"
+
+[dev-dependencies]
+rstest = "0.29"
+
+[[test]]
+name = "config"
+path = "test/unit/client/config.rs"
