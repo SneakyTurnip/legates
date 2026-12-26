@@ -34,3 +34,7 @@ impl AccessToken {
         self.expires_in
     }
 }
+
+#[cfg(test)]
+#[path = "../../../test/unit/client/request/access_token.rs"]
+mod tests;
